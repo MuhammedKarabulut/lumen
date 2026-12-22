@@ -1,0 +1,29 @@
+# Build & IDE
+*.iml
+.gradle/
+.gradle-home/
+.kotlin/
+.idea/
+build/
+app/build/
+app/.cxx/
+local.properties
+*.hprof
+*.log
+.DS_Store
+
+# Native CMake build outputs
+native-build/
+native-build-fast/
+native-build-base/
+
+# External llama.cpp source (cloned locally for native builds; prebuilt arm64 .so libs are in jniLibs)
+vendor/
+
+# Signing keys & release binaries (publish APKs via GitHub Releases)
+keystore/
+keystore.properties
+release/
+
+# Unrelated workspace directories
+reelio/

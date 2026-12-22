@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lumen · Yerel Yapay Zekâ</title>
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<style>
+  :root {
+    --primary: #8B7CFF;
+    --secondary: #2BE4C6;
+    --tertiary: #FF7AB6;
+    --ink: #05060A;
+    --ink-elev: #0C0E16;
+    --glass: rgba(255, 255, 255, 0.055);
+    --glass-hi: rgba(255, 255, 255, 0.085);
+    --border: rgba(255, 255, 255, 0.11);
+    --border-soft: rgba(255, 255, 255, 0.07);
+    --text: #F4F5FA;
+    --text-sec: #9DA3B7;
+    --text-muted: #666C80;
+    --danger: #FF6B81;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--ink);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  /* Canlı Aurora arka planı (Android AuroraBackground ile birebir) */
+  #aurora-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    height: 100dvh;
+    width: 100%;
+  }
+
+  /* ---- Sol Glass Kenar Çubuğu ---- */
+  .sidebar {
+    width: 316px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px 16px;
+    background: linear-gradient(180deg, rgba(12,14,22,0.78), rgba(6,8,14,0.86));
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    border-right: 1px solid var(--border-soft);
+    overflow-y: auto;
+    transition: transform 0.26s cubic-bezier(.22,1,.36,1);
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 2px;
+  }
+
+  .brand-logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    box-shadow: 0 6px 24px rgba(139,124,255,0.28);
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 19px;
+    font-weight: 650;
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-sec);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .dot-live {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--secondary);
+    box-shadow: 0 0 10px var(--secondary);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+  }
+
+  .btn-gradient {
+    width: 100%;
+    border: 0;
+    border-radius: 16px;
+    padding: 12px 16px;
+    background: linear-gradient(95deg, var(--primary), var(--secondary));
+    color: #090B12;
+    font-weight: 650;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.14s ease, filter 0.18s ease, box-shadow 0.2s ease;
+    box-shadow: 0 8px 26px rgba(0,0,0,0.25);
+  }
+  .btn-gradient:hover { filter: brightness(1.07); transform: translateY(-1px); }
+  .btn-gradient:active { transform: translateY(0); }
+
+  .glass-card {
+    background: linear-gradient(145deg, rgba(255,255,255,0.072), rgba(255,255,255,0.025));
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 14px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .section-label {
+    font-size: 10.5px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .device-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .device-cpu {
+    font-size: 11px;
+    color: var(--text-sec);
+    margin-top: 2px;
+  }
+
+  .ram-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    color: var(--text-sec);
+    margin-top: 10px;
+    margin-bottom: 6px;
+  }
+
+  .ram-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.09);
+    overflow: hidden;
+  }
+
+  .ram-fill {
+    height: 100%;
+    width: 40%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    transition: width 0.5s ease;
+  }
+
+  .ram-btn {
+    margin-top: 10px;
+    width: 100%;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.16s ease, border-color 0.16s ease;
+  }
+  .ram-btn:hover { background: rgba(255,255,255,0.11); border-color: var(--primary); }
+
+  .ram-toast {
+    font-size: 11.5px;
+    color: var(--secondary);
+    margin-top: 8px;
+    line-height: 1.4;
+    display: none;
+  }
+  .ram-toast.show { display: block; }
+
+  .model-select {
+    width: 100%;
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 11px;
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+  }
+  .model-select option {
+    background: #10131F;
+    color: #F4F5FA;
+  }
+
+  .model-meta {
+    font-size: 11px;
+    color: var(--text-sec);
+    margin-top: 7px;
+    line-height: 1.4;
+  }
+
+  .theme-dots {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .theme-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .theme-dot:hover { transform: scale(1.1); }
+  .theme-dot.active { border-color: #FFFFFF; box-shadow: 0 0 14px rgba(255,255,255,0.35); }
+
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+
+  .history-item {
+    padding: 9px 11px;
+    border-radius: 13px;
+    background: rgba(255,255,255,0.035);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .history-item:hover { background: rgba(255,255,255,0.075); }
+  .history-item.active {
+    background: color-mix(in srgb, var(--primary) 16%, transparent);
+    border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+  }
+  .history-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .history-sub {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* ---- Ana Sohbet Alanı ---- */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 22px;
+    border-bottom: 1px solid var(--border-soft);
+    background: rgba(8, 10, 18, 0.52);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .menu-btn {
+    display: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--border-soft);
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  /* Canlı Dönen LumenOrb (Android Components.kt LumenOrb ile birebir) */
+  .lumen-orb {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+  }
+  .lumen-orb.sm { width: 26px; height: 26px; }
+  .lumen-orb.lg { width: 84px; height: 84px; }
+
+  .lumen-orb svg { width: 100%; height: 100%; overflow: visible; }
+  .lumen-orb .orb-rings {
+    transform-origin: 50px 50px;
+    animation: orb-spin 11s linear infinite;
+  }
+  .lumen-orb.speaking .orb-rings {
+    animation-duration: 3.4s;
+  }
+  .lumen-orb .orb-glow {
+    transition: opacity 0.3s ease;
+    opacity: 0.45;
+  }
+  .lumen-orb.speaking .orb-glow {
+    animation: orb-pulse 1.8s ease-in-out infinite alternate;
+  }
+
+  @keyframes orb-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes orb-pulse { from { opacity: 0.45; } to { opacity: 0.95; } }
+
+  .topbar-info { flex: 1; min-width: 0; }
+  .topbar-name { font-size: 17px; font-weight: 650; letter-spacing: -0.2px; }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 3px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border-soft);
+    font-size: 11.5px;
+    color: var(--text-sec);
+  }
+
+  .lan-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.055);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-sec);
+    cursor: pointer;
+    transition: border-color 0.16s ease, background 0.16s ease;
+  }
+  .lan-badge:hover { border-color: var(--secondary); background: rgba(255,255,255,0.09); color: var(--text); }
+
+  /* Mesaj Akışı */
+  .chat-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 20px 28px;
+    scroll-behavior: smooth;
+    position: relative;
+  }
+
+  .chat-inner {
+    max-width: 820px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* Boş Ekran Karşılama */
+  .empty-state {
+    max-width: 740px;
+    margin: 4vh auto 0;
+    padding: 12px 6px;
+  }
+
+  .hero-greeting {
+    font-size: clamp(30px, 5vw, 44px);
+    font-weight: 650;
+    letter-spacing: -1px;
+    line-height: 1.15;
+    background: linear-gradient(110deg, #FFFFFF 0%, rgba(244,245,250,0.78) 52%, var(--primary) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-top: 18px;
+  }
+
+  .hero-sub {
+    color: var(--text-sec);
+    font-size: 16px;
+    line-height: 1.55;
+    margin-top: 12px;
+  }
+
+  .suggestions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .suggestion-card {
+    text-align: left;
+    background: linear-gradient(145deg, rgba(255,255,255,0.075), rgba(255,255,255,0.025));
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 16px 18px;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.45;
+    cursor: pointer;
+    backdrop-filter: blur(16px);
+    transition: transform 0.16s ease, border-color 0.18s ease, background 0.18s ease;
+  }
+  .suggestion-card:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+    background: linear-gradient(145deg, rgba(255,255,255,0.11), rgba(255,255,255,0.04));
+  }
+
+  /* Mesaj Balonları */
+  .msg-user-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .msg-attachment {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid var(--border-soft);
+    font-size: 12px;
+    color: var(--text-sec);
+  }
+  .msg-thumb {
+    max-width: 240px;
+    max-height: 190px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.14);
+    object-fit: cover;
+    display: block;
+  }
+  .pending-thumb {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid rgba(255,255,255,0.14);
+    flex-shrink: 0;
+  }
+  .drop-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(5, 6, 10, 0.78);
+    backdrop-filter: blur(10px);
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .drop-overlay.show { display: flex; }
+  .drop-card {
+    padding: 28px 40px;
+    border-radius: 26px;
+    border: 2px dashed var(--secondary);
+    background: rgba(18, 22, 36, 0.92);
+    text-align: center;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .msg-user {
+    max-width: min(78%, 560px);
+    padding: 12px 17px;
+    border-radius: 22px 22px 6px 22px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 26%, transparent), color-mix(in srgb, var(--secondary) 16%, transparent));
+    border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+    font-size: 15.5px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .msg-assistant {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 4px 0;
+  }
+
+  .msg-assistant-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .msg-tps {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border-soft);
+    color: var(--secondary);
+    font-size: 11px;
+  }
+
+  .msg-body {
+    font-size: 15.5px;
+    line-height: 1.68;
+    color: var(--text);
+    word-break: break-word;
+    padding-left: 4px;
+  }
+
+  .msg-body h1 { font-size: 21px; font-weight: 700; margin: 12px 0 6px; }
+  .msg-body h2 { font-size: 18.5px; font-weight: 650; margin: 11px 0 5px; }
+  .msg-body h3 { font-size: 16.5px; font-weight: 650; margin: 10px 0 4px; }
+  .msg-body p { margin: 6px 0; }
+  .msg-body ul, .msg-body ol { padding-left: 22px; margin: 6px 0; }
+  .msg-body li { margin: 4px 0; }
+  .msg-body code.inline {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13.5px;
+    background: rgba(20, 24, 38, 0.92);
+    color: #9FE8D8;
+    padding: 2px 6px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .code-block {
+    margin: 10px 0;
+    border-radius: 15px;
+    overflow: hidden;
+    background: #0B0E17;
+    border: 1px solid rgba(255,255,255,0.10);
+  }
+  .code-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 13px;
+    background: rgba(255,255,255,0.04);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .code-copy {
+    border: 0;
+    background: rgba(255,255,255,0.08);
+    color: var(--text);
+    padding: 3px 9px;
+    border-radius: 7px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .code-copy:hover { background: var(--primary); color: #090B12; }
+  .code-block pre {
+    padding: 13px 15px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #D5DCF0;
+  }
+
+  .cursor-blink {
+    display: inline-block;
+    margin-left: 3px;
+    color: var(--secondary);
+    animation: blink 0.9s ease-in-out infinite;
+  }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.1; } }
+
+  .dots-loader {
+    display: inline-flex;
+    gap: 5px;
+    padding: 8px 2px;
+    align-items: center;
+  }
+  .dots-loader span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--secondary);
+    animation: dot-bounce 1s ease-in-out infinite;
+  }
+  .dots-loader span:nth-child(2) { animation-delay: 0.15s; }
+  .dots-loader span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes dot-bounce { 0%, 100% { opacity: 0.25; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.1); } }
+
+  /* Yüzen En Alta & Devam Et Butonları */
+  .floating-actions {
+    max-width: 820px;
+    margin: 0 auto 8px;
+    padding: 0 20px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .pill-action {
+    border: 1px solid color-mix(in srgb, var(--primary) 50%, transparent);
+    background: rgba(20, 24, 38, 0.9);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    backdrop-filter: blur(12px);
+  }
+  .pill-action.show { display: inline-flex; }
+  .pill-action:hover { background: color-mix(in srgb, var(--primary) 28%, #141826); }
+
+  /* Alt Giriş Çubuğu */
+  .composer-wrap {
+    padding: 6px 20px 16px;
+  }
+
+  .composer-inner {
+    max-width: 820px;
+    margin: 0 auto;
+  }
+
+  .pending-file {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    padding: 9px 14px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .pending-file.show { display: flex; }
+
+  .composer-box {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 26px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .composer-box:focus-within {
+    border-color: color-mix(in srgb, var(--primary) 65%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent);
+  }
+
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 0;
+    background: transparent;
+    color: var(--text-sec);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,0.08); color: var(--text); }
+
+  #prompt-input {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15.5px;
+    line-height: 1.45;
+    padding: 9px 6px;
+    resize: none;
+    max-height: 160px;
+    outline: none;
+  }
+  #prompt-input::placeholder { color: var(--text-muted); }
+
+  .send-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 0;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: #090B12;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.14s ease, opacity 0.18s ease;
+  }
+  .send-btn:disabled {
+    background: rgba(255,255,255,0.08);
+    color: var(--text-muted);
+    cursor: not-allowed;
+  }
+  .send-btn.stop {
+    background: linear-gradient(135deg, var(--tertiary), var(--primary));
+  }
+  .send-btn:not(:disabled):hover { transform: scale(1.05); }
+
+  .footer-note {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 9px;
+  }
+
+  .drawer-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.58);
+    z-index: 19;
+  }
+  .drawer-backdrop.show { display: block; }
+
+  @media (max-width: 880px) {
+    .menu-btn { display: inline-flex; }
+    .lan-badge { display: none; }
+    .sidebar {
+      position: fixed;
+      left: 0; top: 0; bottom: 0;
+      z-index: 20;
+      transform: translateX(-104%);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .suggestions-grid { grid-template-columns: 1fr; }
+    .topbar { padding: 12px 14px; }
+    .chat-scroll { padding: 16px 14px 22px; }
+    .composer-wrap { padding: 4px 12px 12px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="aurora-canvas"></canvas>
+<div class="drawer-backdrop" id="backdrop"></div>
+<div class="drop-overlay" id="drop-overlay"><div class="drop-card">📎 Görsel, PDF, Word/Excel veya metin dosyasını bırak</div></div>
+
+<div class="app-shell">
+  <!-- Sol Kenar Çubuğu -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand-row">
+      <img src="/logo.svg" alt="Lumen" class="brand-logo">
+      <div>
+        <div class="brand-title" id="brand-name">Lumen</div>
+        <div class="brand-sub"><span class="dot-live"></span><span id="brand-ver">Yerel Web Yayını</span></div>
+      </div>
+    </div>
+
+    <button class="btn-gradient" id="btn-new-chat">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Yeni Sohbet
+    </button>
+
+    <!-- Cihaz ve Canlı RAM Kartı -->
+    <div class="glass-card">
+      <div class="section-label">Cihaz &amp; Bellek</div>
+      <div class="device-name" id="device-name">Bağlanıyor…</div>
+      <div class="device-cpu" id="device-cpu">—</div>
+      <div class="ram-row">
+        <span id="ram-text">RAM ölçülüyor…</span>
+        <span id="ram-pct" style="color:var(--secondary);font-weight:600;">—</span>
+      </div>
+      <div class="ram-track"><div class="ram-fill" id="ram-fill"></div></div>
+      <button class="ram-btn" id="btn-clean-ram">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+        RAM'i Temizle
+      </button>
+      <div class="ram-toast" id="ram-toast"></div>
+    </div>
+
+    <!-- Aktif Model Seçici -->
+    <div class="glass-card">
+      <div class="section-label">Aktif Model</div>
+      <select class="model-select" id="model-select"></select>
+      <div class="model-meta" id="model-meta">Cihazdaki yerel modeller yükleniyor…</div>
+    </div>
+
+    <!-- Tema Seçici -->
+    <div class="glass-card">
+      <div class="section-label">Aurora Teması</div>
+      <div class="theme-dots" id="theme-dots"></div>
+    </div>
+
+    <!-- Sohbet Geçmişi -->
+    <div class="glass-card" style="flex:1;min-height:130px;display:flex;flex-direction:column;">
+      <div class="section-label">Sohbet Geçmişi</div>
+      <div class="history-list" id="history-list">
+        <div class="history-sub">Henüz kayıtlı sohbet yok.</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Ana Sohbet Paneli -->
+  <main class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="btn-menu" title="Menü">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
+
+      <div class="lumen-orb" id="header-orb"></div>
+
+      <div class="topbar-info">
+        <div class="topbar-name" id="header-title">Lumen</div>
+        <div class="status-pill">
+          <span class="dot-live" id="status-dot"></span>
+          <span id="header-status">Bağlanıyor…</span>
+        </div>
+      </div>
+
+      <div class="lan-badge" id="lan-badge" title="Ağ adresini kopyala">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span id="lan-url-text">localhost</span>
+      </div>
+    </header>
+
+    <section class="chat-scroll" id="chat-scroll">
+      <div class="chat-inner" id="chat-inner"></div>
+    </section>
+
+    <div class="floating-actions">
+      <button class="pill-action" id="btn-continue">▶ Yanıta devam et</button>
+      <button class="pill-action" id="btn-bottom">↓ En alta</button>
+    </div>
+
+    <footer class="composer-wrap">
+      <div class="composer-inner">
+        <div class="pending-file" id="pending-file">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+            <img id="pending-thumb" class="pending-thumb" style="display:none;" alt="">
+            <div style="min-width:0;">
+              <div id="pending-file-name" style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+              <div id="pending-file-sub" style="font-size:11.5px;color:var(--text-sec);margin-top:2px;"></div>
+            </div>
+          </div>
+          <button class="icon-btn" id="btn-remove-file" style="width:28px;height:28px;">✕</button>
+        </div>
+
+        <div class="composer-box">
+          <input type="file" id="file-input" accept="image/*,.pdf,.docx,.xlsx,.pptx,.txt,.md,.json,.xml,.kt,.java,.py,.js,.ts,.html,.css,.csv,.log,.c,.cpp" hidden>
+          <button class="icon-btn" id="btn-attach" title="Görsel, PDF, Word/Excel veya metin ekle">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          </button>
+
+          <textarea id="prompt-input" rows="1" placeholder="Bir şey yaz veya görsel/PDF yapıştır… (Enter: gönder, Shift+Enter: alt satır)"></textarea>
+
+          <button class="send-btn" id="btn-send" disabled title="Gönder">
+            <svg id="send-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+          </button>
+        </div>
+        <div class="footer-note">Yanıtlar doğrudan telefonundaki yerel yapay zekâ motorunda üretilir · internet gerekmez</div>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<script>
+const ACCENTS = {
+  aurora:    { label: 'Aurora',     primary: '#8B7CFF', secondary: '#2BE4C6', tertiary: '#FF7AB6' },
+  gunbatimi: { label: 'Gün batımı', primary: '#FF8A5C', secondary: '#FFD166', tertiary: '#FF5C8A' },
+  okyanus:   { label: 'Okyanus',    primary: '#4D9BFF', secondary: '#31E1C4', tertiary: '#7C9CFF' },
+  zumrut:    { label: 'Zümrüt',     primary: '#3DDC97', secondary: '#9BFFB0', tertiary: '#5CE1E6' },
+  leylak:    { label: 'Leylak',     primary: '#B57CFF', secondary: '#FF8AD8', tertiary: '#7C9CFF' }
+};
+
+let state = {
+  accentId: 'aurora',
+  status: null,
+  conversations: [],
+  activeConvId: '',
+  messages: [],
+  generating: false,
+  canContinue: false,
+  followLatest: true,
+  attachment: null,
+  abortCtrl: null
+};
+
+// ---- Orb SVG oluşturucu ----
+function orbSvg(idSuffix) {
+  return `
+  <svg viewBox="0 0 100 100">
+    <defs>
+      <radialGradient id="glow-${idSuffix}" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.48"/>
+        <stop offset="100%" stop-color="var(--primary)" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="core-${idSuffix}" cx="36%" cy="34%" r="68%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+        <stop offset="48%" stop-color="var(--primary)"/>
+        <stop offset="100%" stop-color="var(--tertiary)"/>
+      </radialGradient>
+    </defs>
+    <circle class="orb-glow" cx="50" cy="50" r="49" fill="url(#glow-${idSuffix})"/>
+    <g class="orb-rings">
+      <path d="M 88 57 A 39 39 0 0 1 36 86" fill="none" stroke="var(--secondary)" stroke-width="3.2" stroke-linecap="round" opacity="0.88"/>
+      <path d="M 12 43 A 39 39 0 0 1 40 12" fill="none" stroke="var(--tertiary)" stroke-width="3.2" stroke-linecap="round" opacity="0.72"/>
+    </g>
+    <circle cx="50" cy="50" r="30" fill="url(#core-${idSuffix})"/>
+    <circle cx="39" cy="38" r="8" fill="#FFFFFF" opacity="0.24"/>
+  </svg>`;
+}
+
+document.getElementById('header-orb').innerHTML = orbSvg('hdr');
+
+// ---- Canlı Aurora Canvas Arka Planı ----
+const canvas = document.getElementById('aurora-canvas');
+const ctx2d = canvas.getContext('2d');
+let auroraColors = ACCENTS.aurora;
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function hexToRgba(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+}
+
+function drawAurora(ts) {
+  const w = canvas.width, h = canvas.height;
+  const t = (ts % 26000) / 26000 * Math.PI * 2;
+
+  const bg = ctx2d.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#04050A');
+  bg.addColorStop(0.5, '#080A12');
+  bg.addColorStop(1, '#030409');
+  ctx2d.fillStyle = bg;
+  ctx2d.fillRect(0, 0, w, h);
+
+  const blobs = [
+    { x: w * (0.24 + 0.08 * Math.cos(t)), y: h * (0.16 + 0.04 * Math.sin(t * 0.8)), r: Math.max(w, h) * 0.55, c: hexToRgba(auroraColors.primary, 0.27) },
+    { x: w * (0.86 + 0.05 * Math.sin(t * 0.7)), y: h * (0.34 + 0.05 * Math.cos(t)), r: Math.max(w, h) * 0.48, c: hexToRgba(auroraColors.secondary, 0.14) },
+    { x: w * (0.55 + 0.10 * Math.cos(t * 0.5 + 1)), y: h * 0.94, r: Math.max(w, h) * 0.50, c: hexToRgba(auroraColors.tertiary, 0.14) }
+  ];
+
+  for (const b of blobs) {
+    const g = ctx2d.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+    g.addColorStop(0, b.c);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx2d.fillStyle = g;
+    ctx2d.beginPath();
+    ctx2d.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx2d.fill();
+  }
+  requestAnimationFrame(drawAurora);
+}
+requestAnimationFrame(drawAurora);
+
+function applyAccent(id) {
+  const a = ACCENTS[id] || ACCENTS.aurora;
+  state.accentId = ACCENTS[id] ? id : 'aurora';
+  auroraColors = a;
+  document.documentElement.style.setProperty('--primary', a.primary);
+  document.documentElement.style.setProperty('--secondary', a.secondary);
+  document.documentElement.style.setProperty('--tertiary', a.tertiary);
+  renderThemeDots();
+}
+
+function renderThemeDots() {
+  const wrap = document.getElementById('theme-dots');
+  wrap.innerHTML = '';
+  for (const [id, a] of Object.entries(ACCENTS)) {
+    const el = document.createElement('div');
+    el.className = 'theme-dot' + (state.accentId === id ? ' active' : '');
+    el.title = a.label;
+    el.style.background = `linear-gradient(135deg, ${a.primary}, ${a.secondary})`;
+    el.onclick = async () => {
+      applyAccent(id);
+      try {
+        await fetch('/api/accent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accentId: id })
+        });
+      } catch {}
+    };
+    wrap.appendChild(el);
+  }
+}
+
+// ---- Hafif ve güvenli Markdown ayrıştırıcı ----
+function escapeHtml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function inlineMd(s) {
+  let out = escapeHtml(s);
+  out = out.replace(/`([^`]+)`/g, '<code class="inline">$1</code>');
+  out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  out = out.replace(/(^|[^*])\*([^*\s][^*]*?)\*/g, '$1<em>$2</em>');
+  return out;
+}
+
+function renderMarkdown(source) {
+  const lines = source.replace(/\r\n/g, '\n').split('\n');
+  let html = '';
+  let inCode = false;
+  let codeLang = '';
+  let codeBuf = [];
+  let inList = false;
+
+  const closeList = () => { if (inList) { html += '</ul>'; inList = false; } };
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (line.trim().startsWith('```')) {
+      closeList();
+      if (!inCode) {
+        inCode = true;
+        codeLang = line.trim().slice(3).trim() || 'kod';
+        codeBuf = [];
+      } else {
+        inCode = false;
+        const codeEsc = escapeHtml(codeBuf.join('\n'));
+        html += `<div class="code-block"><div class="code-head"><span>${escapeHtml(codeLang)}</span><button class="code-copy" onclick="copyCode(this)">Kopyala</button></div><pre><code>${codeEsc}</code></pre></div>`;
+      }
+      continue;
+    }
+    if (inCode) { codeBuf.push(line); continue; }
+
+    if (line.startsWith('### ')) { closeList(); html += `<h3>${inlineMd(line.slice(4))}</h3>`; }
+    else if (line.startsWith('## ')) { closeList(); html += `<h2>${inlineMd(line.slice(3))}</h2>`; }
+    else if (line.startsWith('# ')) { closeList(); html += `<h1>${inlineMd(line.slice(2))}</h1>`; }
+    else if (/^(\- |\* |• )/.test(line)) {
+      if (!inList) { html += '<ul>'; inList = true; }
+      html += `<li>${inlineMd(line.slice(2))}</li>`;
+    } else if (line.trim() === '') {
+      closeList();
+      html += '<div style="height:6px"></div>';
+    } else {
+      closeList();
+      html += `<p>${inlineMd(line)}</p>`;
+    }
+  }
+  closeList();
+  if (inCode) {
+    html += `<div class="code-block"><div class="code-head"><span>${escapeHtml(codeLang)}</span><button class="code-copy" onclick="copyCode(this)">Kopyala</button></div><pre><code>${escapeHtml(codeBuf.join('\n'))}</code></pre></div>`;
+  }
+  return html;
+}
+
+window.copyCode = function(btn) {
+  const code = btn.closest('.code-block').querySelector('code').innerText;
+  navigator.clipboard?.writeText(code);
+  const old = btn.textContent;
+  btn.textContent = 'Kopyalandı ✓';
+  setTimeout(() => btn.textContent = old, 1400);
+};
+
+// ---- Durum ve Arayüz Güncelleme ----
+async function refreshStatus() {
+  try {
+    const res = await fetch('/api/status');
+    const data = await res.json();
+    state.status = data;
+    applyAccent(data.accentId || 'aurora');
+
+    document.getElementById('brand-name').textContent = data.assistantName || 'Lumen';
+    document.getElementById('header-title').textContent = data.assistantName || 'Lumen';
+    document.getElementById('brand-ver').textContent = `v${data.version} · LAN Yayını`;
+
+    if (data.device) {
+      document.getElementById('device-name').textContent = `${data.device.manufacturer} ${data.device.model}`;
+      document.getElementById('device-cpu').textContent = `${data.device.cpuLabel} · ${data.device.freeStorageLabel} boş disk`;
+      const pct = Math.min(100, Math.max(5, Math.round(((data.device.totalRamGb - data.device.availRamGb) / data.device.totalRamGb) * 100)));
+      document.getElementById('ram-text').textContent = `Boşta ${data.device.availRamLabel} / ${data.device.ramLabel}`;
+      document.getElementById('ram-pct').textContent = `%${pct} dolu`;
+      document.getElementById('ram-fill').style.width = `${pct}%`;
+    }
+
+    const select = document.getElementById('model-select');
+    select.innerHTML = '';
+    const models = data.installedModels || [];
+    if (models.length === 0) {
+      const opt = document.createElement('option');
+      opt.textContent = 'Kurulu model yok (telefondan indir)';
+      select.appendChild(opt);
+    } else {
+      for (const m of models) {
+        const opt = document.createElement('option');
+        opt.value = m.id;
+        opt.textContent = `${m.displayName} (${m.paramLabel} · ${m.quant})`;
+        opt.selected = m.active;
+        select.appendChild(opt);
+      }
+    }
+
+    const am = data.activeModel;
+    document.getElementById('model-meta').textContent = am
+      ? `${am.family} · ${am.sizeLabel} · ${data.engine?.label || 'Hazır'}`
+      : 'Telefondaki Modeller sekmesinden bir model indir.';
+
+    if (!state.generating) {
+      document.getElementById('header-status').textContent = am && am.installed
+        ? `Çevrimdışı · ${am.paramLabel} (${am.displayName})`
+        : 'Model seçilmedi';
+    }
+
+    const primaryUrl = (data.urls && data.urls[0]) || window.location.origin;
+    document.getElementById('lan-url-text').textContent = primaryUrl.replace(/^https?:\/\//, '');
+    document.getElementById('lan-badge').onclick = () => {
+      navigator.clipboard?.writeText(primaryUrl);
+      document.getElementById('lan-url-text').textContent = 'Kopyalandı ✓';
+      setTimeout(() => document.getElementById('lan-url-text').textContent = primaryUrl.replace(/^https?:\/\//, ''), 1500);
+    };
+
+    if (state.messages.length === 0) renderChat();
+    updateSendButton();
+  } catch (e) {
+    document.getElementById('header-status').textContent = 'Telefonla bağlantı bekleniyor…';
+  }
+}
+
+async function refreshConversations() {
+  try {
+    const res = await fetch('/api/conversations');
+    const data = await res.json();
+    state.conversations = data.conversations || [];
+    renderHistory();
+  } catch {}
+}
+
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  list.innerHTML = '';
+  if (!state.conversations.length) {
+    list.innerHTML = '<div class="history-sub">Henüz kayıtlı sohbet yok.</div>';
+    return;
+  }
+  for (const c of state.conversations) {
+    const item = document.createElement('div');
+    item.className = 'history-item' + (c.id === state.activeConvId ? ' active' : '');
+    item.innerHTML = `<div class="history-title">${escapeHtml(c.title)}</div><div class="history-sub">${c.messages.length} mesaj</div>`;
+    item.onclick = () => {
+      if (state.generating) stopGeneration();
+      state.activeConvId = c.id;
+      state.messages = c.messages.map(m => ({ ...m }));
+      state.canContinue = false;
+      state.followLatest = true;
+      renderHistory();
+      renderChat();
+      scrollToBottom(true);
+      closeDrawer();
+    };
+    list.appendChild(item);
+  }
+}
+
+function greetingText() {
+  const h = new Date().getHours();
+  if (h >= 5 && h <= 11) return 'İyi sabahlar';
+  if (h >= 12 && h <= 17) return 'İyi günler';
+  if (h >= 18 && h <= 22) return 'İyi akşamlar';
+  return 'İyi geceler';
+}
+
+function renderChat() {
+  const inner = document.getElementById('chat-inner');
+  if (state.messages.length === 0) {
+    const userName = state.status?.userName || 'dostum';
+    const suggestions = state.status?.suggestions || [
+      'Bugün için bir plan yap',
+      'Bu akşam için 20 dakikalık bir fikir ver',
+      'Kısa bir motivasyon notu yaz',
+      'Yapay zekâ MoE mimarisini basitçe anlat'
+    ];
+    inner.innerHTML = `
+      <div class="empty-state">
+        <div class="lumen-orb lg">${orbSvg('hero')}</div>
+        <h1 class="hero-greeting">${greetingText()},<br>${escapeHtml(userName)}.</h1>
+        <p class="hero-sub">Aynı ağdaki tüm cihazlarından telefonundaki yerel yapay zekâya doğrudan bağlısın. Hiçbir veri internete çıkmaz.</p>
+        <div class="suggestions-grid">
+          ${suggestions.map(s => `<button class="suggestion-card">${escapeHtml(s)}</button>`).join('')}
+        </div>
+      </div>`;
+    inner.querySelectorAll('.suggestion-card').forEach(btn => {
+      btn.onclick = () => sendMessage(btn.textContent);
+    });
+    updateFloatingButtons();
+    return;
+  }
+
+  inner.innerHTML = '';
+  state.messages.forEach((m, idx) => {
+    if (m.role === 'user') {
+      const wrap = document.createElement('div');
+      wrap.className = 'msg-user-wrap';
+      if (m.imageUrl) {
+        wrap.innerHTML += `<img src="${escapeHtml(m.imageUrl)}" class="msg-thumb" alt="${escapeHtml(m.attachmentName || 'Görsel')}">`;
+      }
+      if (m.attachmentName) {
+        const icon = m.attachmentName.toLowerCase().endsWith('.pdf') ? '📕' : (m.imageUrl ? '🖼️' : '📄');
+        wrap.innerHTML += `<div class="msg-attachment">${icon} ${escapeHtml(m.attachmentName)}</div>`;
+      }
+      wrap.innerHTML += `<div class="msg-user">${escapeHtml(m.content || '(dosya)')}</div>`;
+      inner.appendChild(wrap);
+    } else {
+      const wrap = document.createElement('div');
+      wrap.className = 'msg-assistant';
+      const tpsBadge = m.tps > 0 ? `<span class="msg-tps">${m.tps.toFixed(1).replace('.', ',')} tok/sn</span>` : '';
+      const orbClass = 'lumen-orb sm' + (m.streaming ? ' speaking' : '');
+      let bodyHtml;
+      if (m.streaming && !m.content) {
+        const label = m.thinking ? '<span style="font-size:12.5px;color:var(--text-sec);margin-left:8px;">Düşünüyor…</span>' : '';
+        bodyHtml = `<div class="dots-loader"><span></span><span></span><span></span>${label}</div>`;
+      } else {
+        bodyHtml = renderMarkdown(m.content) + (m.streaming ? '<span class="cursor-blink">▍</span>' : '');
+      }
+      wrap.innerHTML = `
+        <div class="msg-assistant-head">
+          <div class="${orbClass}">${orbSvg('m' + idx)}</div>
+          <span>${escapeHtml((state.status?.assistantName || 'Lumen').toLowerCase())}</span>
+          ${tpsBadge}
+        </div>
+        <div class="msg-body">${bodyHtml}</div>`;
+      inner.appendChild(wrap);
+    }
+  });
+
+  if (state.followLatest) scrollToBottom(false);
+  updateFloatingButtons();
+}
+
+const chatScroll = document.getElementById('chat-scroll');
+chatScroll.addEventListener('scroll', () => {
+  const distFromBottom = chatScroll.scrollHeight - chatScroll.scrollTop - chatScroll.clientHeight;
+  state.followLatest = distFromBottom < 48;
+  updateFloatingButtons();
+});
+
+function scrollToBottom(smooth) {
+  chatScroll.scrollTo({ top: chatScroll.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+}
+
+function updateFloatingButtons() {
+  const dist = chatScroll.scrollHeight - chatScroll.scrollTop - chatScroll.clientHeight;
+  document.getElementById('btn-bottom').classList.toggle('show', state.messages.length > 0 && dist > 60);
+  document.getElementById('btn-continue').classList.toggle('show', state.canContinue && !state.generating);
+}
+
+// ---- Canlı SSE Sohbet Gönderme ----
+async function sendMessage(overrideText) {
+  if (state.generating) return;
+  const input = document.getElementById('prompt-input');
+  const text = (overrideText !== undefined ? overrideText : input.value).trim();
+  const att = overrideText !== undefined ? null : state.attachment;
+  if (!text && !att) return;
+
+  if (overrideText === undefined) {
+    input.value = '';
+    autoResizeInput();
+    state.attachment = null;
+    document.getElementById('pending-file').classList.remove('show');
+  }
+
+  state.canContinue = false;
+  state.followLatest = true;
+  state.messages.push({
+    role: 'user',
+    content: text || (att?.kind === 'image' ? 'Bu görseli analiz et ve açıkla.' : (att?.kind === 'pdf' ? 'Bu PDF belgesini özetle.' : 'Bu dosyayı incele.')),
+    attachmentName: att?.name || null,
+    attachmentText: att?.text || null,
+    imagePath: att?.imagePath || null,
+    imageUrl: att?.imageUrl || null
+  });
+  const assistantMsg = { role: 'assistant', content: '', streaming: true, thinking: false, tps: 0 };
+  state.messages.push(assistantMsg);
+  state.generating = true;
+
+  document.getElementById('header-orb').classList.add('speaking');
+  document.getElementById('header-status').textContent = 'Model hazırlanıyor…';
+  updateSendButton();
+  renderChat();
+
+  const payload = {
+    conversationId: state.activeConvId,
+    messages: state.messages.slice(0, -1).map(m => ({
+      role: m.role,
+      content: m.content,
+      attachmentName: m.attachmentName || '',
+      attachmentText: m.attachmentText || '',
+      imagePath: m.imagePath || ''
+    }))
+  };
+
+  state.abortCtrl = new AbortController();
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: state.abortCtrl.signal
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ error: 'İstek başarısız.' }));
+      throw new Error(err.error || `HTTP ${res.status}`);
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder('utf-8');
+    let buffer = '';
+    let currentEvent = 'message';
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const parts = buffer.split('\n\n');
+      buffer = parts.pop() || '';
+
+      for (const frame of parts) {
+        let ev = 'message';
+        let dataStr = '';
+        for (const line of frame.split('\n')) {
+          if (line.startsWith('event:')) ev = line.slice(6).trim();
+          else if (line.startsWith('data:')) dataStr += line.slice(5).trim();
+        }
+        if (!dataStr) continue;
+        let data;
+        try { data = JSON.parse(dataStr); } catch { continue; }
+
+        if (ev === 'status') {
+          document.getElementById('header-status').textContent =
+            data.phase === 'loading' ? `Model belleğe alınıyor (${data.model})…` : `Yanıtlıyor…`;
+        } else if (ev === 'token') {
+          assistantMsg.content = data.text || '';
+          assistantMsg.thinking = !!data.thinking;
+          renderChat();
+        } else if (ev === 'done') {
+          assistantMsg.content = data.text || assistantMsg.content;
+          assistantMsg.tps = data.tps || 0;
+          assistantMsg.streaming = false;
+          assistantMsg.thinking = false;
+          if (data.conversationId) state.activeConvId = data.conversationId;
+          state.canContinue = !!data.hitLimit;
+          renderChat();
+        } else if (ev === 'error') {
+          assistantMsg.content = `Bir sorun oluştu: ${data.message || 'Bilinmeyen hata'}`;
+          assistantMsg.streaming = false;
+          renderChat();
+        }
+      }
+    }
+  } catch (e) {
+    if (e.name !== 'AbortError') {
+      assistantMsg.content = assistantMsg.content || `Bağlantı hatası: ${e.message}`;
+    }
+  } finally {
+    assistantMsg.streaming = false;
+    state.generating = false;
+    state.abortCtrl = null;
+    document.getElementById('header-orb').classList.remove('speaking');
+    updateSendButton();
+    renderChat();
+    refreshStatus();
+    refreshConversations();
+  }
+}
+
+async function stopGeneration() {
+  try { await fetch('/api/stop', { method: 'POST' }); } catch {}
+  state.abortCtrl?.abort();
+}
+
+// ---- Kontroller ----
+const promptInput = document.getElementById('prompt-input');
+function autoResizeInput() {
+  promptInput.style.height = 'auto';
+  promptInput.style.height = Math.min(promptInput.scrollHeight, 160) + 'px';
+  updateSendButton();
+}
+promptInput.addEventListener('input', autoResizeInput);
+promptInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    if (!state.generating) sendMessage();
+  }
+});
+
+function updateSendButton() {
+  const btn = document.getElementById('btn-send');
+  const icon = document.getElementById('send-icon');
+  if (state.generating) {
+    btn.disabled = false;
+    btn.classList.add('stop');
+    icon.innerHTML = '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>';
+  } else {
+    btn.classList.remove('stop');
+    const hasModel = !!(state.status?.activeModel?.installed);
+    btn.disabled = !hasModel || (!promptInput.value.trim() && !state.attachment);
+    icon.innerHTML = '<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>';
+  }
+}
+
+document.getElementById('btn-send').onclick = () => {
+  if (state.generating) stopGeneration();
+  else sendMessage();
+};
+
+document.getElementById('btn-new-chat').onclick = () => {
+  if (state.generating) stopGeneration();
+  state.activeConvId = '';
+  state.messages = [];
+  state.canContinue = false;
+  renderHistory();
+  renderChat();
+  closeDrawer();
+  promptInput.focus();
+};
+
+document.getElementById('btn-bottom').onclick = () => {
+  state.followLatest = true;
+  scrollToBottom(true);
+};
+
+document.getElementById('btn-continue').onclick = () => {
+  sendMessage('Devam et, kaldığın yerden tamamla.');
+};
+
+document.getElementById('btn-clean-ram').onclick = async () => {
+  const btn = document.getElementById('btn-clean-ram');
+  const toast = document.getElementById('ram-toast');
+  btn.disabled = true;
+  btn.textContent = 'Temizleniyor…';
+  try {
+    const res = await fetch('/api/ram/clean', { method: 'POST' });
+    const data = await res.json();
+    toast.textContent = data.message || 'RAM temizlendi';
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 6000);
+    await refreshStatus();
+  } catch {
+    toast.textContent = 'RAM temizleme isteği başarısız.';
+    toast.classList.add('show');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg> RAM\'i Temizle';
+  }
+};
+
+document.getElementById('model-select').onchange = async (e) => {
+  const modelId = e.target.value;
+  if (!modelId) return;
+  try {
+    await fetch('/api/model/select', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ modelId })
+    });
+    await refreshStatus();
+  } catch {}
+};
+
+// Görsel, PDF, Office ve metin dosyası yükleme (telefonun çevrimdışı OCR/PDF/Vision motoruna gönderilir)
+async function uploadAttachmentFile(file) {
+  if (!file) return;
+  if (file.size > 24 * 1024 * 1024) { alert('Dosya 24 MB sınırını aşıyor.'); return; }
+
+  const bar = document.getElementById('pending-file');
+  const thumb = document.getElementById('pending-thumb');
+  const nameEl = document.getElementById('pending-file-name');
+  const subEl = document.getElementById('pending-file-sub');
+  thumb.style.display = 'none';
+  nameEl.textContent = file.name || 'ek_dosya';
+  subEl.textContent = 'Telefon üzerinde çevrimdışı analiz ediliyor (OCR / PDF)…';
+  bar.classList.add('show');
+
+  try {
+    const res = await fetch('/api/upload', {
+      method: 'POST',
+      headers: {
+        'Content-Type': file.type || 'application/octet-stream',
+        'X-File-Name': encodeURIComponent(file.name || 'ek_dosya'),
+        'X-Mime-Type': file.type || 'application/octet-stream'
+      },
+      body: file
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || 'İşlenemedi');
+
+    state.attachment = {
+      name: data.name,
+      kind: data.kind,
+      text: data.extractedText,
+      imagePath: data.imagePath || null,
+      imageUrl: data.imageUrl || null
+    };
+    nameEl.textContent = data.name;
+    subEl.textContent = data.summary || 'Hazır';
+    if (data.imageUrl) {
+      thumb.src = data.imageUrl;
+      thumb.style.display = 'block';
+    } else {
+      thumb.style.display = 'none';
+    }
+    updateSendButton();
+  } catch (err) {
+    state.attachment = null;
+    bar.classList.remove('show');
+    alert('Ek işlenemedi: ' + err.message);
+  }
+}
+
+document.getElementById('btn-attach').onclick = () => document.getElementById('file-input').click();
+document.getElementById('file-input').onchange = async (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (file) await uploadAttachmentFile(file);
+};
+document.getElementById('btn-remove-file').onclick = () => {
+  state.attachment = null;
+  document.getElementById('pending-file').classList.remove('show');
+  updateSendButton();
+};
+
+// Panodan görsel yapıştırma (Ctrl+V ekran görüntüsü)
+promptInput.addEventListener('paste', async (e) => {
+  const items = e.clipboardData?.items || [];
+  for (const item of items) {
+    if (item.kind === 'file') {
+      const f = item.getAsFile();
+      if (f) {
+        e.preventDefault();
+        await uploadAttachmentFile(f);
+        break;
+      }
+    }
+  }
+});
+
+// Sürükle-bırak (Görsel, PDF, Word/Excel, kod)
+const dropOverlay = document.getElementById('drop-overlay');
+let dragDepth = 0;
+window.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; dropOverlay.classList.add('show'); });
+window.addEventListener('dragover', e => { e.preventDefault(); });
+window.addEventListener('dragleave', e => { e.preventDefault(); dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) dropOverlay.classList.remove('show'); });
+window.addEventListener('drop', async e => {
+  e.preventDefault();
+  dragDepth = 0;
+  dropOverlay.classList.remove('show');
+  const f = e.dataTransfer?.files?.[0];
+  if (f) await uploadAttachmentFile(f);
+});
+
+// Mobil kenar menüsü
+const sidebar = document.getElementById('sidebar');
+const backdrop = document.getElementById('backdrop');
+function closeDrawer() { sidebar.classList.remove('open'); backdrop.classList.remove('show'); }
+document.getElementById('btn-menu').onclick = () => { sidebar.classList.add('open'); backdrop.classList.add('show'); };
+backdrop.onclick = closeDrawer;
+
+// İlk yükleme + periyodik durum güncelleme
+renderThemeDots();
+refreshStatus();
+refreshConversations();
+setInterval(() => { if (!state.generating) refreshStatus(); }, 8000);
+</script>
+</body>
+</html>
