@@ -14,6 +14,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/MuhammedKarabulut/lumen/releases"><img src="https://img.shields.io/badge/Release-v1.2.0%20APK-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Release v1.2.0"/></a>
   <img src="https://img.shields.io/badge/Platform-Android%209%2B%20(ARM64)-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android ARM64"/>
   <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin Compose"/>
   <img src="https://img.shields.io/badge/Native-C%2B%2B17%20%C2%B7%20llama.cpp%20%2B%20libmtmd-00599C?style=flat-square&logo=cplusplus&logoColor=white" alt="C++17 llama.cpp"/>
@@ -143,8 +144,8 @@ flowchart TD
 Depoda `app/src/main/jniLibs/arm64-v8a/` altında 3 hazır derlenmiş ARM64 (`i8mm`, `dotprod`, `baseline` + `libmtmd`) kütüphanesi yer alır. Android SDK 35 ve JDK 17/21 kurulu herhangi bir makinede doğrudan APK üretebilirsin:
 
 ```bash
-git clone <repo-url>
-cd localai
+git clone https://github.com/MuhammedKarabulut/lumen.git
+cd lumen
 # local.properties içine sdk.dir yolunu ekle (Android Studio otomatik oluşturur)
 ./gradlew :app:assembleRelease
 ```
@@ -213,6 +214,7 @@ app/src/main/
 ## Geliştirici
 
 **Muhammed Diyadin Karabulut**  
+🐙 GitHub: [@MuhammedKarabulut](https://github.com/MuhammedKarabulut)  
 📧 `Muhammeddiyadinkarabulut@gmail.com`  
 
 Bu proje açık kaynak topluluğunun faydalanması ve mobil cihazlarda yüksek parametreli yerel yapay zekâ (On-Device Edge AI) mimarisine referans olması amacıyla **MIT Lisansı** altında paylaşılmıştır.

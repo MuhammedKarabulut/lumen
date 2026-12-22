@@ -14,6 +14,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/MuhammedKarabulut/lumen/releases"><img src="https://img.shields.io/badge/Release-v1.2.0%20APK-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Release v1.2.0"/></a>
   <img src="https://img.shields.io/badge/Platform-Android%209%2B%20(ARM64)-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android ARM64"/>
   <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin Compose"/>
   <img src="https://img.shields.io/badge/Native-C%2B%2B17%20%C2%B7%20llama.cpp%20%2B%20libmtmd-00599C?style=flat-square&logo=cplusplus&logoColor=white" alt="C++17 llama.cpp"/>
@@ -143,8 +144,8 @@ flowchart TD
 All three prebuilt ARM64 native libraries (`i8mm`, `dotprod`, `baseline` with `libmtmd`) are included in `app/src/main/jniLibs/arm64-v8a/`. With Android SDK 35 and JDK 17/21 installed:
 
 ```bash
-git clone <repo-url>
-cd localai
+git clone https://github.com/MuhammedKarabulut/lumen.git
+cd lumen
 # Ensure local.properties points to your Android SDK (Android Studio creates this automatically)
 ./gradlew :app:assembleRelease
 ```
@@ -177,6 +178,7 @@ Or tap the **🌐 Web** icon in the app's top bar to view and copy your phone's 
 ## Author
 
 **Muhammed Diyadin Karabulut**  
+🐙 GitHub: [@MuhammedKarabulut](https://github.com/MuhammedKarabulut)  
 📧 `Muhammeddiyadinkarabulut@gmail.com`  
 
 Released under the **MIT License** so developers, students, and AI enthusiasts can freely learn from, extend, and build upon on-device mobile AI engineering.
